@@ -21,6 +21,7 @@
 | Java/Python/TS/C++/Rust 结果不完整 | 检查对应 pack 与前置工具：JDK 17+、`scip-typescript` 使用 Node.js 18 或 20、Python 虚拟环境、`compile_commands.json`、Cargo/Rust toolchain。Linux Python pack 有 `linux-x86_64` 与 `linux-aarch64` 两个目标；Windows Python/C++ 需要外部 `index.scip`。然后重新分析仓库。 |
 | 多个仓库同时索引时内存吃紧，或任务一直显示"排队中" | 同一服务内默认一次只运行 1 个索引任务，其余排队（状态仍是 `indexing`，可点 **Skip** 取消排队）。内存充足时可在 `$AKA_HOME/settings.json` 设置 `"maxConcurrentIndexJobs": 2`（取值 1–8）后重启服务。 |
 | 某个仓库不再自动重新索引 | 索引失败或进程在索引中途被杀后，后台自动索引会按 10 分钟、1 小时、6 小时、之后每 24 小时退避该仓库。手动执行一次更新/重新分析即可立即重试并清除退避。 |
+| 索引提示"skipped N path(s)"，某些文件搜不到 | 这些文件没有进入基础索引，每条都带原因：超过 16 MiB 的单个文件（实际中都是生成代码）、提交进仓库的构建产物（文件名带打包器内容哈希的 `js`/`css`，或已经没有行结构的压缩文件）、单文件解析超时，以及解析器在该文件上出错。同一次索引的其他文件照常发布。手写源码被误判时，请带上提示里的路径和原因反馈。 |
 | 数据看起来过旧 | 对仓库执行更新/重新分析。不要手工改动 `AKA_HOME` 下的 generation、CAS、图或索引文件。 |
 
 三个索引侧的调节项既可以写在 `$AKA_HOME/settings.json`，也可以用同名环境变量；两者都给出时环境变量优先，便于自动化脚本只影响单次运行。`indexMaxSecs` / `AKA_INDEX_MAX_SECS` 是单次索引的硬上限（秒）；`searchWriterThreads` / `AKA_SEARCH_WRITER_THREADS` 与 `searchWriterMemMb` / `AKA_SEARCH_WRITER_MEM_MB` 是搜索索引写入端的线程数与每线程内存（MiB）。不写或写 `0` 表示用默认档；超出支持范围的值会被夹到边界，写入端内存峰值始终是线程数乘每线程预算，不随仓库规模增长。
