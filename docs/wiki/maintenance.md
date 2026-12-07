@@ -8,7 +8,7 @@
 | Windows 更新校验失败 | 不要绕过签名校验。重新从 GitHub 官方 Release 下载对应的 complete `setup.exe` 与 `.sig`，并用 GitHub `SHA256SUMS` 核对。 |
 | Linux 升级后无法启动 | 保留上一版 `bin/aka`，检查启动日志和 `AKA_HOME` 的访问权限。确认下载的是 Linux x86_64 headless 服务包，并先用 `/api/health` 验证新版本。 |
 | pack 显示有更新 | pack 的更新提示不会自动下载。到 **Settings > Semantic packs** 选择安装，或在离线环境导入受信 `.aka-pack`。 |
-| DevMind 插件加载失败，错误中给出 `127.0.0.1:4121` 或 `127.0.0.1:4122` | 该端口已被占用，插件不会自动换端口。在 dsh profile 的 `cordis.patch.yml` 中把 `aka` 一行的 `restAddr` / `mcpAddr` 改为空闲地址。桌面版占用的是 4111/4112，与插件默认端口不冲突。详见 [DevMind 插件包](windows-desktop.md#devmind-plugin)。 |
+| DevMind 里看不到 `mcp__aka__*` 工具，或「打开 AKA 门户」打不开 | 先在 dsh Web 侧栏的 **插件（Plugins）→ AKA** 确认「启用 AKA 服务」已打开。若已打开，查看 `%LOCALAPPDATA%\aka-devmind\aka-home\logs\capi.log` 末尾：`could not start` 一行给出被占用的地址。插件不会自动换端口，在设置页把 REST 或 MCP 地址改为空闲端口并保存即可。桌面版占用的是 4111/4112，与插件默认端口不冲突。详见 [DevMind 插件包](windows-desktop.md#devmind-plugin)。 |
 
 不要把 Windows 安装程序、Linux 服务包、PDF 用户手册、DevMind 插件包和 packs 与不对应 Release 的 `SHA256SUMS` 混用。GitHub Windows complete 必须使用同一 GitHub `aka-releases` Release 的 `SHA256SUMS` 与 `.sig`；单一 Linux complete 包、PDF 用户手册 `aka-<ver>-user-guide.pdf` 和 DevMind 插件包 `aka-<ver>-devmind-win32-x64.tgz` 也使用该 Release 的清单。可选语言 packs、规则包及其 `SHA256SUMS` 仅来自 GitHub `aka-packs`。
 
