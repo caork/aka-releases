@@ -3,7 +3,7 @@
 ## 安装
 
 1. 在 [GitHub Releases](https://github.com/caork/aka-releases/releases) 下载当前版本的单体 Windows complete `aka-<ver>-windows-x86_64-setup.exe` 及其 detached `.sig`。未来正式发行不提供普通 Windows 安装包。GitHub complete 内嵌 Java、TypeScript/JavaScript、Rust 的签名 packs；Python 与 C/C++ 可导入外部预生成的 `index.scip`。
-2. 用 GitHub 同一 Release 的 `SHA256SUMS` 核对安装文件哈希；桌面更新也会校验 updater `.sig`。同一 Release 附带的 PDF 用户手册 `aka-<ver>-user-guide.pdf` 与本 Wiki 内容一致，可离线阅读，也由该 `SHA256SUMS` 覆盖。
+2. 用 GitHub 同一 Release 的 `SHA256SUMS` 核对安装文件哈希；桌面更新也会校验 updater `.sig`。同一 Release 附带的 PDF 用户手册 `aka-<ver>-user-guide.pdf` 与本 Wiki 内容一致，可离线阅读，也由该 `SHA256SUMS` 覆盖。同一 Release 里的 DevMind 插件包只供 DevMind / DeepSeek Harness（dsh）使用，安装桌面版不需要它，见 [DevMind 插件包](#devmind-plugin)。
 3. 运行 NSIS 安装程序并完成安装。正式发布只提供该安装方式。
 4. 启动 AKA，使用 **Add repository** 导入本地目录、Git 地址或 zip；索引完成后即可在 Search、Graph、Symbol 中浏览同一份 generation。
 
@@ -66,5 +66,31 @@ AKA 在启动时检查一次，并每 30 分钟仅检查版本。桌面更新源
 桌面版运行时，本机 MCP 地址为 `http://127.0.0.1:4112/mcp`。将支持 Streamable HTTP MCP 的开发工具连接到这个地址，即可复用桌面版创建的索引；不要把该本机地址直接暴露到不可信网络。
 
 桌面版启动时会自动检测本机的 Claude Code、Codex、OpenCode 与 Code Agent，为它们安装或更新 AKA 的 MCP 配置和 `aka-code-graph` skill，详见 [AI 编码助手接入](agent-integration.md)。
+
+## <a id="devmind-plugin"></a>DevMind 插件包
+
+自 `v0.1.81` 起，每个正式 Release 附带 DevMind 插件包 `aka-<ver>-devmind-win32-x64.tgz`。它是嵌入 DevMind 与 DeepSeek Harness（dsh）的 Windows x64 集成包，不是另一种独立产品：插件把 `aka.dll` 加载进 dsh 进程，在本机回环地址上提供 REST API、Web 工作区与 Streamable HTTP MCP，并把 MCP 接入 dsh 自带的 MCP 客户端，模型看到的工具名为 `mcp__aka__*`。
+
+包内已带 `aka.dll` 与 koffi，安装不需要联网。先用同一 Release 的 `SHA256SUMS` 核对哈希，再安装到指定 profile 并启动：
+
+```powershell
+dsh plugin --profile <name> add ./aka-<ver>-devmind-win32-x64.tgz
+dsh --profile <name>
+```
+
+移除插件用 `dsh plugin --profile <name> remove aka-devmind`。
+
+调整配置时，在该 profile 的 `cordis.patch.yml` 中覆盖 `aka` 一行。四个字段都可以省略：
+
+| 字段 | 默认值 | 含义 |
+| --- | --- | --- |
+| `akaHome` | `%LOCALAPPDATA%\aka-devmind\aka-home` | 索引数据目录。与桌面版的 `%APPDATA%\com.aka.desktop\aka-home` 分开，dsh 进程运行期间固定不变。 |
+| `restAddr` | `127.0.0.1:4121` | REST API 与 Web 工作区；在 `http://127.0.0.1:4121/` 导入、重建和删除仓库。 |
+| `mcpAddr` | `127.0.0.1:4122` | Streamable HTTP MCP，路径为 `/mcp`。 |
+| `stopTimeoutMs` | `10000` | 卸载插件时等待已有连接结束的毫秒数。 |
+
+桌面版使用 4111/4112，插件默认使用 4121/4122，两者可以在同一台电脑上同时运行，各自维护独立的索引。端口已被占用时插件加载失败，错误信息中给出该地址，不会自动改用其他端口；在 `cordis.patch.yml` 中改为空闲地址即可。卸载插件（重新加载配置、切换 profile 或移除）会关闭这两个端口，正在运行的索引任务继续执行，下次加载后在同一引擎上恢复服务。索引任务以 dsh 进程的子进程启动 `git`，安装了语义 pack 时还会启动对应的语言索引器。
+
+插件包由同一 Release 的 `SHA256SUMS` 覆盖，但不在 `latest.json` 中，桌面版的更新检查不涉及它。
 
 有关许可、第三方 notice 和 MIT 派生来源的说明，见 [许可证与通知](licenses.md)。
