@@ -1,21 +1,22 @@
 # AKA Releases
 
 AKA 的公开发行仓库。源码保存在私有仓库；这里仅承载 Windows 桌面版、Linux
-headless 服务包、更新元数据与使用文档。
+headless 服务包、DevMind 插件包、更新元数据与使用文档。
 
 ## 下载
 
-从 [Releases](../../releases) 获取当前版本。每个正式 Release 固定提供以下六个资产：
+从 [Releases](../../releases) 获取当前版本。每个正式 Release 固定提供以下资产，自 `v0.1.81` 起共七个：
 
 - Windows x86_64 complete NSIS 安装包及 detached updater `.sig`；
 - 单一 Linux x86_64 complete headless 服务包；一次解压后运行 `./start.sh` 即可启动，并内置五个已签名 upstream packs；
 - PDF 用户手册 `aka-<版本>-user-guide.pdf`，内容与下方使用说明一致，便于离线阅读和分发；
-- GitHub 自己的 `SHA256SUMS` 与 `latest.json`。`SHA256SUMS` 覆盖安装包、`.sig`、Linux 服务包与 PDF 用户手册。
+- DevMind 插件包 `aka-<版本>-devmind-win32-x64.tgz`（自 `v0.1.81` 起），供 DevMind / DeepSeek Harness（dsh）在 Windows x64 上离线安装的集成包，内含 `aka.dll` 与 koffi，不是独立产品；
+- GitHub 自己的 `SHA256SUMS` 与 `latest.json`。`SHA256SUMS` 覆盖安装包、`.sig`、Linux 服务包、PDF 用户手册与 DevMind 插件包；`latest.json` 只收录产品下载，不收录 PDF 用户手册与 DevMind 插件包。
 
 正式产品不再发布到 Gitee。普通 Windows 安装包和普通 Linux headless 服务包不属于未来正式发行。
 
 不发布 portable Windows 可执行文件、macOS 包、AppImage、DEB/RPM、Docker 镜像或
-独立客户端配置压缩包。
+独立客户端配置压缩包；DevMind 插件包是唯一的插件类资产。
 
 ## 使用说明
 
