@@ -80,16 +80,20 @@ dsh --profile <name>
 
 移除插件用 `dsh plugin --profile <name> remove aka-devmind`。
 
-调整配置时，在该 profile 的 `cordis.patch.yml` 中覆盖 `aka` 一行。四个字段都可以省略：
+在 dsh Web 界面侧栏的 **插件（Plugins）→ AKA** 页调整插件。保存后立即写入该 profile，并在运行中的插件内重启监听，不需要重启 dsh：
 
-| 字段 | 默认值 | 含义 |
+| 设置项 | 默认值 | 含义 |
 | --- | --- | --- |
-| `akaHome` | `%LOCALAPPDATA%\aka-devmind\aka-home` | 索引数据目录。与桌面版的 `%APPDATA%\com.aka.desktop\aka-home` 分开，dsh 进程运行期间固定不变。 |
-| `restAddr` | `127.0.0.1:4121` | REST API 与 Web 工作区；在 `http://127.0.0.1:4121/` 导入、重建和删除仓库。 |
-| `mcpAddr` | `127.0.0.1:4122` | Streamable HTTP MCP，路径为 `/mcp`。 |
-| `stopTimeoutMs` | `10000` | 卸载插件时等待已有连接结束的毫秒数。 |
+| 启用 AKA 服务（`enabled`） | 开 | 关闭后两个端口都关闭，`mcp__aka__*` 工具随之移除；索引数据和正在运行的索引任务保留。 |
+| REST 与门户地址（`restAddr`） | `127.0.0.1:4121` | REST API 与 Web 工作区；在 `http://127.0.0.1:4121/` 导入、重建和删除仓库。页面上的「打开 AKA 门户」链接指向这里。 |
+| MCP 地址（`mcpAddr`） | `127.0.0.1:4122` | Streamable HTTP MCP，路径为 `/mcp`。修改后 dsh 的 MCP 客户端自动改连新地址。 |
+| 停止等待时间（`stopTimeoutMs`） | `10000` | 关闭监听时等待已有连接结束的毫秒数。 |
 
-桌面版使用 4111/4112，插件默认使用 4121/4122，两者可以在同一台电脑上同时运行，各自维护独立的索引。端口已被占用时插件加载失败，错误信息中给出该地址，不会自动改用其他端口；在 `cordis.patch.yml` 中改为空闲地址即可。卸载插件（重新加载配置、切换 profile 或移除）会关闭这两个端口，正在运行的索引任务继续执行，下次加载后在同一引擎上恢复服务。索引任务以 dsh 进程的子进程启动 `git`，安装了语义 pack 时还会启动对应的语言索引器。
+地址格式为 `host:port`，格式不对时保存按钮不可用；留空或点「恢复默认」即回到默认值。这四项也可以写在该 profile 的 `cordis.patch.yml` 的 `aka` 一行，设置页会把它们标为「已覆盖」。
+
+索引数据目录 `akaHome` 不在设置页上，默认 `%LOCALAPPDATA%\aka-devmind\aka-home`，与桌面版的 `%APPDATA%\com.aka.desktop\aka-home` 分开。它在 dsh 进程运行期间固定不变，只能在 `cordis.patch.yml` 的 `aka` 一行修改，改完重启 dsh。
+
+桌面版使用 4111/4112，插件默认使用 4121/4122，两者可以在同一台电脑上同时运行，各自维护独立的索引。端口已被占用时 AKA 不会启动、也不会自动改用其他端口，门户链接打不开；插件本身保持加载，失败原因（含地址）追加在 `akaHome` 下的 `logs\capi.log`。在设置页改为空闲地址并保存即可启动。卸载插件（切换 profile、移除或修改 `akaHome`）会关闭这两个端口，正在运行的索引任务继续执行，下次加载后在同一引擎上恢复服务。索引任务以 dsh 进程的子进程启动 `git`，安装了语义 pack 时还会启动对应的语言索引器。
 
 插件包由同一 Release 的 `SHA256SUMS` 覆盖，但不在 `latest.json` 中，桌面版的更新检查不涉及它。
 
